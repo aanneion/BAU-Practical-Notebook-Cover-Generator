@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAU Practical Notebook Cover Page Generator</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root { 
+            --bau-green: #006a4e; 
+            --bau-light: #e6f0ed;
+        }
+
+        body { 
+            font-family: 'Segoe UI', Roboto, sans-serif; 
+            background: #f0f2f5; margin: 0; padding: 20px; 
+            display: flex; flex-direction: column; align-items: center; 
+        }
+
+        .form-container { 
+            background: white; padding: 30px; border-radius: 16px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08); max-width: 800px; width: 100%; 
+            border-top: 6px solid var(--bau-green); margin-bottom: 30px;
+        }
+
+        .web-header-logo { width: 60px; margin: 0 auto 10px auto; display: block; }
+        h2 { color: var(--bau-green); text-align: center; margin-bottom: 20px; }
+
+        .setup-row { 
+            background: var(--bau-light); padding: 15px; border-radius: 10px;
+            margin-bottom: 20px; display: flex; align-items: center; gap: 15px;
+        }
+
+        .notebook-form {
+            border: 1px solid #eee; padding: 15px; border-radius: 10px;
+            margin-bottom: 15px; position: relative; background: #fafafa;
+        }
+
+        .notebook-number {
+            position: absolute; top: -10px; left: 15px; background: var(--bau-green);
+            color: white; padding: 2px 10px; border-radius: 8px; font-size: 11px;
+        }
+
+        .row { display: flex; gap: 15px; margin-bottom: 10px; }
+        .row > div { flex: 1; }
+        label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 12px; color: #555; }
+        input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
+
+        button { 
+            background: var(--bau-green); color: white; border: none; padding: 15px; 
+            border-radius: 8px; cursor: pointer; width: 100%; font-size: 16px; font-weight: bold;
+        }
+
+        #preview-section { width: 100%; display: flex; flex-direction: column; align-items: center; }
+        #preview-wrapper {
+            background: #cbd5e0; padding: 20px; border-radius: 8px;
+            width: 100%; max-width: 900px; display: flex; justify-content: center; overflow: hidden;
+        }
+        #preview-scale-box { transform: scale(0.5); transform-origin: top center; }
+
+        #pdf-content { width: 210mm; background: white; color: black; margin: 0; padding: 0; }
+        
+        .page-wrap { 
+            width: 210mm; height: 296mm; overflow: hidden; page-break-after: always;
+            display: flex; flex-direction: column; justify-content: space-around; background: white;
+        }
+
+        .cover-slot { width: 210mm; height: 95mm; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+
+        .notebook-cover {
+            width: 190mm; /* Slightly reduced to ensure side borders are safe */
+            height: 85mm;
+            border: 2.5px solid var(--bau-green); /* Explicit all-side border */
+            position: relative;
+            padding: 6mm 10mm;
+            box-sizing: border-box;
+            font-family: 'Times New Roman', Times, serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: white;
+        }
+
+        .leaf { position: absolute; font-size: 20px; color: var(--bau-green); opacity: 0.5; }
+        .tl { top: 2mm; left: 2mm; } .tr { top: 2mm; right: 2mm; }
+        .bl { bottom: 2mm; left: 2mm; } .br { bottom: 2mm; right: 2mm; }
+
+        .center-logo {
+            position: absolute;
+            top: 58%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 90px;
+            opacity: 0.12;
+            z-index: 0;
+        }
+
+        .cover-header { font-size: 22pt; font-weight: bold; text-decoration: underline; margin-bottom: 6mm; text-align: center; }
+        .cover-body { 
+            display: flex; 
+            width: 100%; 
+            justify-content: space-between; 
+            font-size: 13pt; 
+            line-height: 1.4; 
+            position: relative; 
+            z-index: 1; 
+        }
+        .col-left, .col-right { 
+            width: 46%; 
+            text-align: left; 
+            word-wrap: break-word; 
+            overflow-wrap: break-word; 
+            display: flex; 
+            flex-direction: column; 
+            gap: 4px; 
+        }
+        .data-label { font-weight: bold; }
+        
+        .footer-uni {
+            margin-top: auto; font-weight: bold; font-size: 12pt;
+            border-top: 1.5px solid var(--bau-green); width: 100%;
+            text-align: center; padding-top: 2mm;
+        }
+    </style>
+</head>
+<body>
+
+<div class="form-container">
+    <img src="https://i.ibb.co.com/35sxZ0gg/Bangladesh-Agriculture-University-logo-svg.png" alt="BAU Logo" class="web-header-logo">
+    <h2>BAU Practical Notebook Cover Page Generator</h2>
+
+    <div class="setup-row">
+        <label>How many covers?</label>
+        <select id="coverCount" onchange="renderForms()">
+            <option value="1">1</option><option value="2">2</option><option value="3" selected>3</option>
+            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
+        </select>
+    </div>
+
+    <div id="forms-wrapper"></div>
+    <button id="dlBtn" onclick="generatePDF()">Download Covers (A4 PDF)</button>
+</div>
+
+<div id="preview-section">
+    <div id="preview-wrapper">
+        <div id="preview-scale-box"><div id="pdf-content"></div></div>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'bau_student_details';
+
+    function renderForms() {
+        const count = parseInt(document.getElementById('coverCount').value);
+        const wrapper = document.getElementById('forms-wrapper');
+        
+        const oldData = Array.from({length: 6}, (_, i) => ({
+            t: document.getElementById(`inTitle_${i}`)?.value || '',
+            c: document.getElementById(`inCode_${i}`)?.value || ''
+        }));
+
+        const savedInfo = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+
+        wrapper.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+            wrapper.insertAdjacentHTML('beforeend', `
+                <div class="notebook-form">
+                    <div class="notebook-number">Cover #${i+1}</div>
+                    <div class="row">
+                        <div style="flex:2"><label>Course Title</label><input type="text" id="inTitle_${i}" oninput="syncPreview()" value="${oldData[i].t}"></div>
+                        <div style="flex:1"><label>Code</label><input type="text" id="inCode_${i}" oninput="syncPreview()" value="${oldData[i].c}"></div>
+                    </div>
+                    ${i === 0 ? `
+                    <div class="row">
+                        <div><label>Name</label><input type="text" id="inSName" oninput="syncPreview()" value="${savedInfo.name || ''}"></div>
+                        <div><label>Session</label><input type="text" id="inSession" oninput="syncPreview()" value="${savedInfo.session || ''}"></div>
+                    </div>
+                    <div class="row">
+                        <div><label>ID</label><input type="text" id="inID" oninput="syncPreview()" value="${savedInfo.id || ''}"></div>
+                        <div><label>Reg</label><input type="text" id="inReg" oninput="syncPreview()" value="${savedInfo.reg || ''}"></div>
+                    </div>
+                    <div class="row">
+                        <div><label>Section</label><input type="text" id="inSection" oninput="syncPreview()" value="${savedInfo.section || ''}"></div>
+                        <div><label>Group</label><input type="text" id="inGroup" oninput="syncPreview()" value="${savedInfo.group || ''}"></div>
+                    </div>` : ''}
+                </div>
+            `);
+        }
+        syncPreview();
+    }
+
+    function syncPreview() {
+        const count = parseInt(document.getElementById('coverCount').value);
+        const pdfContent = document.getElementById('pdf-content');
+        pdfContent.innerHTML = '';
+
+        const studentInfo = {
+            name: document.getElementById('inSName')?.value || "",
+            session: document.getElementById('inSession')?.value || "",
+            id: document.getElementById('inID')?.value || "",
+            reg: document.getElementById('inReg')?.value || "",
+            section: document.getElementById('inSection')?.value || "",
+            group: document.getElementById('inGroup')?.value || ""
+        };
+
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(studentInfo));
+
+        let currentPage;
+        for (let i = 0; i < count; i++) {
+            if (i % 3 === 0) {
+                currentPage = document.createElement('div');
+                currentPage.className = 'page-wrap';
+                pdfContent.appendChild(currentPage);
+            }
+
+            const title = document.getElementById(`inTitle_${i}`)?.value || "";
+            const code = document.getElementById(`inCode_${i}`)?.value || "";
+
+            currentPage.insertAdjacentHTML('beforeend', `
+                <div class="cover-slot">
+                    <div class="notebook-cover">
+                        <span class="leaf tl">🌿</span><span class="leaf tr">🌿</span>
+                        <span class="leaf bl">🌿</span><span class="leaf br">🌿</span>
+                        <img src="https://i.ibb.co.com/35sxZ0gg/Bangladesh-Agriculture-University-logo-svg.png" class="center-logo" alt="BAU Logo">
+                        <div class="cover-header">PRACTICAL NOTEBOOK</div>
+                        <div class="cover-body">
+                            <div class="col-left">
+                                <div><span class="data-label">Name:</span> <span>${studentInfo.name}</span></div>
+                                <div><span class="data-label">ID No.:</span> <span>${studentInfo.id}</span></div>
+                                <div><span class="data-label">Reg. No.:</span> <span>${studentInfo.reg}</span></div>
+                                <div><span class="data-label">Session:</span> <span>${studentInfo.session}</span></div>
+                            </div>
+                            <div class="col-right">
+                                <div><span class="data-label">Course Code:</span> <span>${code}</span></div>
+                                <div><span class="data-label">Course Title:</span> <span>${title}</span></div>
+                                <div><span class="data-label">Section:</span> <span>${studentInfo.section}</span></div>
+                                <div><span class="data-label">Group:</span> <span>${studentInfo.group}</span></div>
+                            </div>
+                        </div>
+                        <div class="footer-uni">Bangladesh Agricultural University, Mymensingh- 2202</div>
+                    </div>
+                </div>
+            `);
+        }
+        document.getElementById('preview-wrapper').style.height = (pdfContent.offsetHeight * 0.5 + 40) + "px";
+    }
+
+    function generatePDF() {
+        const dlBtn = document.getElementById('dlBtn');
+        dlBtn.innerText = "Generating PDF...";
+        dlBtn.disabled = true;
+
+        const opt = {
+            margin: 0,
+            filename: 'BAU_Practical_Covers.pdf',
+            image: { type: 'jpeg', quality: 1.0 },
+            html2canvas: { scale: 3, useCORS: true, letterRendering: true, scrollY: 0 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+            pagebreak: { mode: 'avoid-all' }
+        };
+
+        html2pdf().set(opt).from(document.getElementById('pdf-content')).save().then(() => {
+            dlBtn.innerText = "Download Covers (A4 PDF)";
+            dlBtn.disabled = false;
+        });
+    }
+
+    window.onload = renderForms;
+</script>
+</body>
+</html>
