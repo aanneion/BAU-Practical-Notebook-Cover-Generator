@@ -51,47 +51,34 @@
             border-radius: 8px; cursor: pointer; width: 100%; font-size: 16px; font-weight: bold;
         }
 
-        /* FIXED PREVIEW ALIGNMENT */
-        #preview-section { 
-            width: 100%; 
+        /* Preview styles */
+        #preview-section { width: 100%; display: flex; flex-direction: column; align-items: center; margin-top: 20px; }
+        #preview-wrapper {
+            background: #cbd5e0; padding: 20px; border-radius: 8px;
+            width: 100%; max-width: 900px; display: flex; justify-content: center;
+            overflow-y: auto; max-height: 600px;
+        }
+        
+        /* This is the container we will capture directly */
+        #preview-container { background: white; width: 210mm; transform: scale(0.5); transform-origin: top center; }
+
+        .page-wrap { 
+            width: 210mm; 
+            min-height: 296mm; 
             display: flex; 
             flex-direction: column; 
-            align-items: center; 
-            justify-content: center;
-        }
-        #preview-wrapper {
-            background: #cbd5e0; 
-            padding: 20px; 
-            border-radius: 8px;
-            width: 100%; 
-            max-width: 900px; 
-            display: flex; 
-            justify-content: center; 
-            overflow: hidden;
-        }
-        #preview-scale-box { transform: scale(0.5); transform-origin: top center; }
-
-        #pdf-content { width: 210mm; background: white; color: black; margin: 0; padding: 0; }
-        
-        .page-wrap { 
-            width: 210mm; height: 296mm; overflow: hidden; page-break-after: always;
-            display: flex; flex-direction: column; justify-content: space-around; background: white;
+            justify-content: flex-start; 
+            background: white;
+            page-break-after: always;
         }
 
-        .cover-slot { width: 210mm; height: 95mm; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+        .cover-slot { width: 210mm; height: 98mm; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 
         .notebook-cover {
-            width: 190mm;
-            height: 85mm;
-            border: 2.5px solid var(--bau-green);
-            position: relative;
-            padding: 6mm 10mm;
-            box-sizing: border-box;
+            width: 190mm; height: 85mm; border: 2.5px solid var(--bau-green);
+            position: relative; padding: 6mm 10mm; box-sizing: border-box;
             font-family: 'Times New Roman', Times, serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            background: white;
+            display: flex; flex-direction: column; align-items: center; background: white;
         }
 
         .leaf { position: absolute; font-size: 20px; color: var(--bau-green); opacity: 0.5; }
@@ -99,35 +86,19 @@
         .bl { bottom: 2mm; left: 2mm; } .br { bottom: 2mm; right: 2mm; }
 
         .center-logo {
-            position: absolute;
-            top: 55%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 110px; 
-            opacity: 0.12;
-            z-index: 0;
+            position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%);
+            width: 155px; opacity: 0.12; z-index: 0;
         }
 
         .cover-header { font-size: 22pt; font-weight: bold; text-decoration: underline; margin-bottom: 6mm; text-align: center; }
         
-        /* SLIGHTLY DECREASED FONT SIZE */
         .cover-body { 
-            display: flex; 
-            width: 100%; 
-            justify-content: space-between; 
-            font-size: 14pt; /* Adjusted from 15pt to 14pt */
-            line-height: 1.5; 
-            position: relative; 
-            z-index: 1; 
+            display: flex; width: 100%; justify-content: space-between; font-size: 14pt; 
+            line-height: 1.5; position: relative; z-index: 1; 
         }
         .col-left, .col-right { 
-            width: 47%; 
-            text-align: left; 
-            word-wrap: break-word; 
-            overflow-wrap: break-word; 
-            display: flex; 
-            flex-direction: column; 
-            gap: 5px; 
+            width: 47%; text-align: left; 
+            display: flex; flex-direction: column; gap: 5px; 
         }
         .data-label { font-weight: bold; }
         
@@ -141,7 +112,7 @@
 <body>
 
 <div class="form-container">
-    <img src="https://i.ibb.co.com/35sxZ0gg/Bangladesh-Agriculture-University-logo-svg.png" alt="BAU Logo" class="web-header-logo">
+    <img src="https://i.ibb.co/35sxZ0gg/Bangladesh-Agriculture-University-logo-svg.png" alt="BAU Logo" class="web-header-logo">
     <h2>BAU Practical Notebook Cover Page Generator</h2>
 
     <div class="setup-row">
@@ -153,27 +124,27 @@
     </div>
 
     <div id="forms-wrapper"></div>
-    <button id="dlBtn" onclick="generatePDF()">Download Covers (A4 PDF)</button>
+    <button id="dlBtn" onclick="generatePDF()">Download All Covers (A4 PDF)</button>
 </div>
 
 <div id="preview-section">
+    <h3>Live Preview</h3>
     <div id="preview-wrapper">
-        <div id="preview-scale-box"><div id="pdf-content"></div></div>
+        <div id="preview-container"></div>
     </div>
 </div>
 
 <script>
     const STORAGE_KEY = 'bau_student_details';
+    const LOGO_URL = "https://i.ibb.co/35sxZ0gg/Bangladesh-Agriculture-University-logo-svg.png";
 
     function renderForms() {
         const count = parseInt(document.getElementById('coverCount').value);
         const wrapper = document.getElementById('forms-wrapper');
-        
         const oldData = Array.from({length: 6}, (_, i) => ({
             t: document.getElementById(`inTitle_${i}`)?.value || '',
             c: document.getElementById(`inCode_${i}`)?.value || ''
         }));
-
         const savedInfo = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
 
         wrapper.innerHTML = '';
@@ -191,8 +162,8 @@
                         <div><label>Session</label><input type="text" id="inSession" oninput="syncPreview()" value="${savedInfo.session || ''}"></div>
                     </div>
                     <div class="row">
-                        <div><label>ID</label><input type="text" id="inID" oninput="syncPreview()" value="${savedInfo.id || ''}"></div>
-                        <div><label>Reg</label><input type="text" id="inReg" oninput="syncPreview()" value="${savedInfo.reg || ''}"></div>
+                        <div><label>ID (Numbers only)</label><input type="number" id="inID" oninput="syncPreview()" value="${savedInfo.id || ''}"></div>
+                        <div><label>Reg (Numbers only)</label><input type="number" id="inReg" oninput="syncPreview()" value="${savedInfo.reg || ''}"></div>
                     </div>
                     <div class="row">
                         <div><label>Section</label><input type="text" id="inSection" oninput="syncPreview()" value="${savedInfo.section || ''}"></div>
@@ -206,8 +177,8 @@
 
     function syncPreview() {
         const count = parseInt(document.getElementById('coverCount').value);
-        const pdfContent = document.getElementById('pdf-content');
-        pdfContent.innerHTML = '';
+        const previewContainer = document.getElementById('preview-container');
+        previewContainer.innerHTML = '';
 
         const studentInfo = {
             name: document.getElementById('inSName')?.value || "",
@@ -225,18 +196,18 @@
             if (i % 3 === 0) {
                 currentPage = document.createElement('div');
                 currentPage.className = 'page-wrap';
-                pdfContent.appendChild(currentPage);
+                previewContainer.appendChild(currentPage);
             }
 
             const title = document.getElementById(`inTitle_${i}`)?.value || "";
             const code = document.getElementById(`inCode_${i}`)?.value || "";
 
-            currentPage.insertAdjacentHTML('beforeend', `
+            const coverHTML = `
                 <div class="cover-slot">
                     <div class="notebook-cover">
                         <span class="leaf tl">🌿</span><span class="leaf tr">🌿</span>
                         <span class="leaf bl">🌿</span><span class="leaf br">🌿</span>
-                        <img src="https://i.ibb.co.com/35sxZ0gg/Bangladesh-Agriculture-University-logo-svg.png" class="center-logo" alt="BAU Logo">
+                        <img src="${LOGO_URL}" class="center-logo" crossorigin="anonymous">
                         <div class="cover-header">PRACTICAL NOTEBOOK</div>
                         <div class="cover-body">
                             <div class="col-left">
@@ -255,29 +226,52 @@
                         <div class="footer-uni">Bangladesh Agricultural University, Mymensingh- 2202</div>
                     </div>
                 </div>
-            `);
+            `;
+            currentPage.insertAdjacentHTML('beforeend', coverHTML);
         }
-        document.getElementById('preview-wrapper').style.height = (pdfContent.offsetHeight * 0.5 + 40) + "px";
+        
+        const scaledHeight = (previewContainer.scrollHeight * 0.5) + 50;
+        document.getElementById('preview-wrapper').style.height = Math.min(scaledHeight, 600) + "px";
     }
 
-    function generatePDF() {
+    async function generatePDF() {
         const dlBtn = document.getElementById('dlBtn');
-        dlBtn.innerText = "Generating PDF...";
+        const element = document.getElementById('preview-container');
+        
+        dlBtn.innerText = "Capturing...";
         dlBtn.disabled = true;
+
+        // Ensure we are at the top of the page to avoid capture shifts
+        window.scrollTo(0,0);
+
+        // Remove the scale transform temporarily for clear capture
+        element.style.transform = "none";
+        element.style.width = "210mm";
 
         const opt = {
             margin: 0,
-            filename: 'BAU_Practical_Covers.pdf',
-            image: { type: 'jpeg', quality: 1.0 },
-            html2canvas: { scale: 3, useCORS: true, letterRendering: true, scrollY: 0 },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
-            pagebreak: { mode: 'avoid-all' }
+            filename: 'BAU_Covers.pdf',
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { 
+                scale: 2, 
+                useCORS: true, 
+                letterRendering: true,
+                backgroundColor: "#ffffff"
+            },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
         };
 
-        html2pdf().set(opt).from(document.getElementById('pdf-content')).save().then(() => {
-            dlBtn.innerText = "Download Covers (A4 PDF)";
+        try {
+            await html2pdf().set(opt).from(element).save();
+        } catch (err) {
+            console.error("PDF Error:", err);
+            alert("Download failed. Please check your internet or try another browser.");
+        } finally {
+            // Restore the preview scale
+            element.style.transform = "scale(0.5)";
+            dlBtn.innerText = "Download All Covers (A4 PDF)";
             dlBtn.disabled = false;
-        });
+        }
     }
 
     window.onload = renderForms;
