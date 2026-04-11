@@ -51,10 +51,23 @@
             border-radius: 8px; cursor: pointer; width: 100%; font-size: 16px; font-weight: bold;
         }
 
-        #preview-section { width: 100%; display: flex; flex-direction: column; align-items: center; }
+        /* FIXED PREVIEW ALIGNMENT */
+        #preview-section { 
+            width: 100%; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center;
+        }
         #preview-wrapper {
-            background: #cbd5e0; padding: 20px; border-radius: 8px;
-            width: 100%; max-width: 900px; display: flex; justify-content: center; overflow: hidden;
+            background: #cbd5e0; 
+            padding: 20px; 
+            border-radius: 8px;
+            width: 100%; 
+            max-width: 900px; 
+            display: flex; 
+            justify-content: center; 
+            overflow: hidden;
         }
         #preview-scale-box { transform: scale(0.5); transform-origin: top center; }
 
@@ -68,9 +81,9 @@
         .cover-slot { width: 210mm; height: 95mm; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
 
         .notebook-cover {
-            width: 190mm; /* Slightly reduced to ensure side borders are safe */
+            width: 190mm;
             height: 85mm;
-            border: 2.5px solid var(--bau-green); /* Explicit all-side border */
+            border: 2.5px solid var(--bau-green);
             position: relative;
             padding: 6mm 10mm;
             box-sizing: border-box;
@@ -87,32 +100,34 @@
 
         .center-logo {
             position: absolute;
-            top: 58%;
+            top: 55%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 90px;
+            width: 110px; 
             opacity: 0.12;
             z-index: 0;
         }
 
         .cover-header { font-size: 22pt; font-weight: bold; text-decoration: underline; margin-bottom: 6mm; text-align: center; }
+        
+        /* SLIGHTLY DECREASED FONT SIZE */
         .cover-body { 
             display: flex; 
             width: 100%; 
             justify-content: space-between; 
-            font-size: 13pt; 
-            line-height: 1.4; 
+            font-size: 14pt; /* Adjusted from 15pt to 14pt */
+            line-height: 1.5; 
             position: relative; 
             z-index: 1; 
         }
         .col-left, .col-right { 
-            width: 46%; 
+            width: 47%; 
             text-align: left; 
             word-wrap: break-word; 
             overflow-wrap: break-word; 
             display: flex; 
             flex-direction: column; 
-            gap: 4px; 
+            gap: 5px; 
         }
         .data-label { font-weight: bold; }
         
