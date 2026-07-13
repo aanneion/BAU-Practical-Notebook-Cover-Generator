@@ -1,280 +1,742 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>BAU Practical Notebook Cover Page Generator</title>
+
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
     <style>
-        :root { 
-            --bau-green: #006a4e; 
+        :root {
+            --bau-green: #006a4e;
+            --bau-green-dark: #00563f;
             --bau-light: #e6f0ed;
+            --border-pink: #c03975;
+            --danger: #e25555;
+            --ink: #444;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            --shadow-page: 0 15px 35px rgba(0, 0, 0, 0.3);
+            --bg-gradient: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            --scale-desktop: 0.6;
+            --scale-mobile: 0.35;
+            --ledger-ink: #2b2b2b;
+            --ledger-line: #b7c9c0;
+            --crest-gold: #b08d57;
+            --crest-band-from: #00563f;
+            --crest-band-to: #00875f;
+            --modern-rule: #0a7a58;
+            --specimen-tint: #eef1e6;
+            --specimen-ink: #3c4a33;
+            --specimen-line: #5c6b4d;
+            --twin-accent: #1f3a5f;
+            --twin-accent-dark: #14293f;
+            --ticket-accent: #7a2331;
+            --ribbon-bg: #2c3e50;
+            --ribbon-ink: #ecf0f1;
+            --field-accent: #6b8e23;
+            --field-bg: #fdfbf7;
         }
 
-        body { 
-            font-family: 'Segoe UI', Roboto, sans-serif; 
-            background: #f0f2f5; margin: 0; padding: 20px; 
-            display: flex; flex-direction: column; align-items: center; 
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
         }
 
-        .form-container { 
-            background: white; padding: 30px; border-radius: 16px; 
-            box-shadow: 0 10px 25px rgba(0,0,0,0.08); max-width: 800px; width: 100%; 
-            border-top: 6px solid var(--bau-green); margin-bottom: 30px;
-        }
-
-        .web-header-logo { width: 60px; margin: 0 auto 10px auto; display: block; }
-        h2 { color: var(--bau-green); text-align: center; margin-bottom: 20px; }
-
-        .setup-row { 
-            background: var(--bau-light); padding: 15px; border-radius: 10px;
-            margin-bottom: 20px; display: flex; align-items: center; gap: 15px;
-        }
-
-        .notebook-form {
-            border: 1px solid #eee; padding: 15px; border-radius: 10px;
-            margin-bottom: 15px; position: relative; background: #fafafa;
-        }
-
-        .notebook-number {
-            position: absolute; top: -10px; left: 15px; background: var(--bau-green);
-            color: white; padding: 2px 10px; border-radius: 8px; font-size: 11px;
-        }
-
-        .row { display: flex; gap: 15px; margin-bottom: 10px; }
-        .row > div { flex: 1; }
-        label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 12px; color: #555; }
-        input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
-
-        button { 
-            background: var(--bau-green); color: white; border: none; padding: 15px; 
-            border-radius: 8px; cursor: pointer; width: 100%; font-size: 16px; font-weight: bold;
-        }
-
-        /* Preview styles */
-        #preview-section { width: 100%; display: flex; flex-direction: column; align-items: center; margin-top: 20px; }
-        #preview-wrapper {
-            background: #cbd5e0; padding: 20px; border-radius: 8px;
-            width: 100%; max-width: 900px; display: flex; justify-content: center;
-            overflow-y: auto; max-height: 600px;
-        }
-        
-        /* This is the container we will capture directly */
-        #preview-container { background: white; width: 210mm; transform: scale(0.5); transform-origin: top center; }
-
-        .page-wrap { 
-            width: 210mm; 
-            min-height: 296mm; 
-            display: flex; 
-            flex-direction: column; 
-            justify-content: flex-start; 
+        .form-container {
             background: white;
-            page-break-after: always;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: var(--shadow);
+            max-width: 750px;
+            width: 100%;
+            margin-bottom: 30px;
+            border-top: 6px solid var(--bau-green);
         }
 
-        .cover-slot { width: 210mm; height: 98mm; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
-
-        .notebook-cover {
-            width: 190mm; height: 85mm; border: 2.5px solid var(--bau-green);
-            position: relative; padding: 6mm 10mm; box-sizing: border-box;
-            font-family: 'Times New Roman', Times, serif;
-            display: flex; flex-direction: column; align-items: center; background: white;
+        .web-header-logo {
+            width: 90px;
+            height: auto;
+            margin: 0 auto 20px auto;
+            display: block;
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.1));
         }
 
-        .leaf { position: absolute; font-size: 20px; color: var(--bau-green); opacity: 0.5; }
-        .tl { top: 2mm; left: 2mm; } .tr { top: 2mm; right: 2mm; }
-        .bl { bottom: 2mm; left: 2mm; } .br { bottom: 2mm; right: 2mm; }
+        h2 { color: var(--bau-green); text-align: center; margin: 0 0 30px; font-weight: 700; }
 
-        .center-logo {
-            position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%);
-            width: 155px; opacity: 0.12; z-index: 0;
+        .section-title { font-size: 18px; color: var(--bau-green); margin: 30px 0 15px; border-bottom: 2px solid var(--bau-light); padding-bottom: 8px; }
+
+        .row { display: flex; gap: 20px; margin-bottom: 15px; }
+        .row > div { flex: 1; }
+        .row > .wide { flex: 2; }
+
+        label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 14px; color: var(--ink); }
+
+        input, select {
+            width: 100%; padding: 12px 15px; border: 2px solid #edf2f7; border-radius: 8px;
+            font-size: 15px; font-family: inherit; transition: all 0.3s ease; background-color: #fcfcfc;
         }
 
-        .cover-header { font-size: 22pt; font-weight: bold; text-decoration: underline; margin-bottom: 6mm; text-align: center; }
-        
-        .cover-body { 
-            display: flex; width: 100%; justify-content: space-between; font-size: 14pt; 
-            line-height: 1.5; position: relative; z-index: 1; 
+        input:focus, select:focus {
+            outline: none; border-color: var(--bau-green); background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(0, 106, 78, 0.1);
         }
-        .col-left, .col-right { 
-            width: 47%; text-align: left; 
-            display: flex; flex-direction: column; gap: 5px; 
+
+        .theme-swatches { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 6px; }
+
+        .theme-swatch {
+            cursor: pointer; border: 2px solid #edf2f7; border-radius: 10px; padding: 10px 8px;
+            text-align: center; font-size: 12px; font-weight: 600; color: var(--ink);
+            transition: border-color 0.2s, background 0.2s;
         }
-        .data-label { font-weight: bold; }
-        
-        .footer-uni {
-            margin-top: auto; font-weight: bold; font-size: 12pt;
-            border-top: 1.5px solid var(--bau-green); width: 100%;
-            text-align: center; padding-top: 2mm;
+        .theme-swatch:hover { border-color: #b2cfc7; }
+        .theme-swatch.active { border-color: var(--bau-green); background: var(--bau-light); color: var(--bau-green); }
+
+        .theme-swatch .chip { display: block; height: 22px; border-radius: 5px; margin-bottom: 8px; }
+        .chip-classic { background: repeating-linear-gradient(45deg, var(--border-pink), var(--border-pink) 3px, #fff 3px, #fff 6px); border: 1px solid var(--border-pink); }
+        .chip-modern { background: #fff; border-bottom: 3px solid var(--modern-rule); }
+        .chip-ledger { background: repeating-linear-gradient(0deg, #eef3f0, #eef3f0 4px, #fff 4px, #fff 8px); border: 1px dashed var(--ledger-ink); }
+        .chip-crest { background: linear-gradient(90deg, var(--crest-band-from) 0 30%, #fff 30%); border: 1px solid var(--crest-gold); }
+        .chip-manuscript { background: #fff; border-top: 3px solid #1a1a1a; border-bottom: 3px solid #1a1a1a; }
+        .chip-specimen { background: var(--specimen-tint); border: 1px dashed var(--specimen-line); }
+        .chip-twin { background: linear-gradient(90deg, var(--twin-accent) 0 35%, #fff 35%); border: 1px solid var(--twin-accent); }
+        .chip-ticket { background: repeating-linear-gradient(90deg, #fff 0 55%, var(--ticket-accent) 55% 58%, #fff 58% 62%, var(--ticket-accent) 62% 65%, #fff 65%); border: 1px solid var(--ticket-accent); border-radius: 4px; }
+        .chip-ribbon { border-left: 8px solid var(--ribbon-bg); background: #fff; border-top: 1px solid #ccc; border-right: 1px solid #ccc; border-bottom: 1px solid #ccc; }
+        .chip-field { background: var(--field-bg); border: 2px solid var(--field-accent); border-radius: 4px; }
+
+        #courses-wrapper { display: flex; flex-direction: column; gap: 15px; }
+
+        .course-item { background: #f8fbf9; border: 1px dashed #b2cfc7; padding: 15px; border-radius: 10px; position: relative; }
+
+        .remove-btn {
+            background: transparent; color: var(--danger); border: 1px solid var(--danger); padding: 6px 12px;
+            border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; margin-top: 10px;
+        }
+        .remove-btn:hover { background: var(--danger); color: white; }
+
+        .add-btn {
+            background: transparent; color: var(--bau-green); border: 2px dashed var(--bau-green); padding: 12px;
+            border-radius: 10px; cursor: pointer; width: 100%; font-size: 15px; font-weight: 600;
+            margin-top: 15px; transition: background 0.2s;
+        }
+        .add-btn:hover { background: var(--bau-light); }
+
+        .dl-btn {
+            background: var(--bau-green); color: white; border: none; padding: 18px; border-radius: 10px;
+            cursor: pointer; width: 100%; font-size: 18px; font-weight: bold; margin-top: 30px;
+            transition: transform 0.2s, background 0.3s, box-shadow 0.3s; box-shadow: 0 4px 12px rgba(0, 106, 78, 0.2);
+        }
+        .dl-btn:hover { background: var(--bau-green-dark); transform: translateY(-2px); box-shadow: 0 6px 15px rgba(0, 106, 78, 0.3); }
+        .dl-btn:disabled { opacity: 0.7; cursor: default; transform: none; }
+
+        #preview-section { display: flex; flex-direction: column; align-items: center; width: 100%; margin-top: 20px; }
+
+        .preview-label { font-weight: bold; color: var(--bau-green); margin-bottom: 15px; text-transform: uppercase; font-size: 14px; letter-spacing: 1px; }
+
+        #preview-wrapper {
+            background: #d1d9e6; padding: 40px; border-radius: 8px; box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.1);
+            display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 900px; overflow: hidden;
+        }
+
+        #scale-box { transform: scale(var(--scale-desktop)); transform-origin: top center; display: flex; flex-direction: column; gap: 20px; }
+
+        /* Strict A4 print target. Height is 296mm, not the full 297mm —
+           this 1mm safety margin exists because html2canvas rounds up
+           fractional pixels at scale:3, and content sized to EXACTLY
+           297mm can round up just past the true page boundary, causing
+           html2pdf to add a second (nearly blank) page. 296mm gives
+           enough headroom that this can never happen, at the cost of an
+           imperceptible ~1mm of empty space at the bottom of the sheet. */
+        .a4-page {
+            width: 210mm; height: 296mm; background: white; box-sizing: border-box; padding: 8mm 0;
+            font-family: "Times New Roman", Times, serif; box-shadow: var(--shadow-page); color: black;
+            display: flex; flex-direction: column; align-items: center; gap: 3mm;
+        }
+
+        .cover-box { width: 150mm; height: 51mm; box-sizing: border-box; position: relative; }
+        .cover-box > * { width: 100%; height: 100%; box-sizing: border-box; }
+
+        .cv-classic .border-outer { border: 2px solid var(--border-pink); padding: 2px; }
+        .cv-classic .border-inner { border: 1px solid var(--border-pink); padding: 5px 25px; display: flex; flex-direction: column; justify-content: center; position: relative; font-family: "Times New Roman", Times, serif; }
+        .cv-classic .title-main { font-size: calc(19pt * var(--fs, 1)); font-weight: bold; letter-spacing: 0.5px; margin-bottom: 2px; text-align: center; }
+        .cv-classic .title-sub { font-size: calc(13pt * var(--fs, 1)); font-weight: bold; text-align: center; line-height: 1.25; margin-bottom: 6px; }
+        .cv-classic .info-block { display: flex; flex-direction: column; font-size: calc(13.5pt * var(--fs, 1)); font-weight: bold; line-height: 1.45; text-align: left; padding-left: 5px; }
+
+        .cv-modern { font-family: "Helvetica Neue", Arial, sans-serif; border: 1px solid var(--modern-rule); padding: 6mm 9mm; display: flex; flex-direction: column; justify-content: center; }
+        .cv-modern-kicker { font-size: calc(9pt * var(--fs, 1)); letter-spacing: 1.5px; color: var(--modern-rule); font-weight: 700; text-transform: uppercase; }
+        .cv-modern-program { font-size: calc(15pt * var(--fs, 1)); font-weight: 700; color: #111; margin-top: 1mm; }
+        .cv-modern-term { font-size: calc(10pt * var(--fs, 1)); color: #666; margin-top: 0.5mm; }
+        .cv-modern-rule { width: 26mm; height: 1.5px; background: var(--modern-rule); margin: 3mm 0; }
+        .cv-modern-grid { display: flex; flex-direction: column; gap: 1.8mm; }
+        .cv-modern-row { display: flex; gap: 3mm; font-size: calc(11.5pt * var(--fs, 1)); }
+        .cv-modern-label { width: 24mm; flex-shrink: 0; text-transform: uppercase; letter-spacing: 0.5px; font-size: calc(9pt * var(--fs, 1)); color: #888; font-weight: 700; padding-top: 0.6mm; }
+        .cv-modern-value { font-weight: 600; color: #111; }
+
+        .cv-ledger { font-family: "Courier New", Courier, monospace; border: 1.5px dashed var(--ledger-ink); background-image: repeating-linear-gradient(0deg, var(--ledger-line) 0, var(--ledger-line) 0.4px, transparent 0.4px, transparent 6.2mm); padding: 5mm 8mm 5mm 8mm; display: flex; flex-direction: column; justify-content: center; color: var(--ledger-ink); }
+        .cv-ledger-tab { position: absolute; top: -1px; right: 8mm; background: var(--bau-green); color: #fff; font-size: calc(8pt * var(--fs, 1)); letter-spacing: 1px; font-weight: 700; padding: 1.5mm 3mm; border-radius: 0 0 2mm 2mm; }
+        .cv-ledger-header { margin-bottom: 2mm; }
+        .cv-ledger-title { font-size: calc(14pt * var(--fs, 1)); font-weight: 700; }
+        .cv-ledger-program { font-size: calc(9.5pt * var(--fs, 1)); }
+        .cv-ledger-lines div { font-size: calc(11pt * var(--fs, 1)); line-height: 1.6; white-space: normal; word-break: break-word; }
+        .cv-ledger-lines b { font-weight: 700; }
+
+        .cv-crest { display: flex; border: 1px solid var(--crest-gold); }
+        .cv-crest-band { width: 16mm; flex-shrink: 0; background: linear-gradient(180deg, var(--crest-band-from), var(--crest-band-to)); display: flex; align-items: center; justify-content: center; }
+        .cv-crest-band-label { writing-mode: vertical-rl; transform: rotate(180deg); color: #fff; font-family: Georgia, "Times New Roman", serif; font-size: calc(9.5pt * var(--fs, 1)); font-weight: 700; letter-spacing: 2px; }
+        .cv-crest-body { flex: 1; font-family: Georgia, "Times New Roman", serif; padding: 4mm 7mm; display: flex; flex-direction: column; justify-content: center; }
+        .cv-crest-title { font-size: calc(16pt * var(--fs, 1)); font-weight: 700; letter-spacing: 0.5px; color: var(--crest-band-from); }
+        .cv-crest-program { font-size: calc(12pt * var(--fs, 1)); font-weight: 700; margin-top: 1mm; }
+        .cv-crest-term { font-size: calc(10pt * var(--fs, 1)); color: #555; }
+        .cv-crest-gold-rule { width: 100%; height: 1px; background: var(--crest-gold); margin: 2mm 0; }
+        .cv-crest-info div { font-size: calc(11pt * var(--fs, 1)); line-height: 1.6; }
+
+        .cv-manuscript { font-family: Garamond, "Palatino Linotype", Georgia, serif; padding: 3mm 10mm; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+        .cv-ms-rule-top { border-top: 2px solid #1a1a1a; padding-top: 0; }
+        .cv-ms-rule-top::after { content: ''; display: block; height: 0; border-top: 0.6px solid #1a1a1a; margin-top: 1mm; }
+        .cv-ms-kicker { font-size: calc(9pt * var(--fs, 1)); letter-spacing: 3px; text-transform: uppercase; color: #555; margin-top: 2.5mm; }
+        .cv-ms-program { font-size: calc(16.5pt * var(--fs, 1)); font-weight: 700; margin-top: 1mm; letter-spacing: 0.3px; }
+        .cv-ms-term { font-size: calc(9.5pt * var(--fs, 1)); font-style: italic; color: #555; margin-top: 0.5mm; }
+        .cv-ms-rule-mid { border-top: 0.8px solid #999; width: 40mm; margin: 3mm auto; }
+        .cv-ms-info div { font-size: calc(11.5pt * var(--fs, 1)); line-height: 1.6; }
+        .cv-ms-rule-bottom { border-top: 2px solid #1a1a1a; margin-top: 3mm; position: relative; }
+        .cv-ms-rule-bottom::before { content: ''; display: block; height: 0; border-top: 0.6px solid #1a1a1a; margin-top: -1.6mm; }
+
+        .cv-specimen { font-family: "Courier New", Courier, monospace; background: var(--specimen-tint); border: 1px dashed var(--specimen-line); color: var(--specimen-ink); padding: 5mm 8mm 5mm 13mm; position: relative; display: flex; flex-direction: column; justify-content: center; }
+        .cv-sp-hole { position: absolute; left: 4mm; top: 50%; transform: translateY(-50%); width: 6mm; height: 6mm; border-radius: 50%; border: 1.2px solid var(--specimen-line); background: #fff; }
+        .cv-sp-kicker { font-size: calc(7.5pt * var(--fs, 1)); letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; }
+        .cv-sp-program { font-size: calc(10.5pt * var(--fs, 1)); font-weight: 700; margin: 1mm 0 3mm; }
+        .cv-sp-fields { display: flex; flex-direction: column; gap: 1.4mm; }
+        .cv-sp-fields > div { display: flex; gap: 2mm; font-size: calc(10.5pt * var(--fs, 1)); }
+        .cv-sp-label { width: 20mm; flex-shrink: 0; text-transform: uppercase; font-size: calc(7.5pt * var(--fs, 1)); color: var(--specimen-line); font-weight: 700; padding-top: 0.5mm; }
+        .cv-sp-value { font-weight: 700; }
+
+        .cv-twin { display: flex; border: 1px solid var(--twin-accent); font-family: "Helvetica Neue", Arial, sans-serif; }
+        .cv-twin-side { width: 34mm; flex-shrink: 0; background: var(--twin-accent); color: #fff; padding: 4mm; display: flex; flex-direction: column; justify-content: center; gap: 2.6mm; }
+        .cv-twin-side-item span { display: block; font-size: calc(6.8pt * var(--fs, 1)); letter-spacing: 1px; text-transform: uppercase; opacity: 0.75; }
+        .cv-twin-side-item b { display: block; font-size: calc(9.5pt * var(--fs, 1)); font-weight: 700; margin-top: 0.3mm; }
+        .cv-twin-main { flex: 1; padding: 4mm 7mm; display: flex; flex-direction: column; justify-content: center; }
+        .cv-twin-kicker { font-size: calc(8pt * var(--fs, 1)); letter-spacing: 1.5px; text-transform: uppercase; color: var(--twin-accent); font-weight: 700; }
+        .cv-twin-program { font-size: calc(13.5pt * var(--fs, 1)); font-weight: 700; color: #111; margin-top: 1mm; }
+        .cv-twin-term { font-size: calc(9pt * var(--fs, 1)); color: #666; }
+        .cv-twin-course { font-size: calc(10.5pt * var(--fs, 1)); margin-top: 3mm; color: #222; }
+
+        .cv-ticket { display: flex; border: 1.5px solid var(--ticket-accent); border-radius: 3mm; position: relative; overflow: hidden; }
+        .cv-ticket-main { flex: 1; font-family: Georgia, "Times New Roman", serif; padding: 4mm 7mm; display: flex; flex-direction: column; justify-content: center; }
+        .cv-ticket-kicker { font-size: calc(8pt * var(--fs, 1)); letter-spacing: 1.5px; text-transform: uppercase; color: var(--ticket-accent); font-weight: 700; }
+        .cv-ticket-program { font-size: calc(13.5pt * var(--fs, 1)); font-weight: 700; margin-top: 1mm; }
+        .cv-ticket-term { font-size: calc(9pt * var(--fs, 1)); color: #666; }
+        .cv-ticket-info { margin-top: 3mm; }
+        .cv-ticket-info div { font-size: calc(10.5pt * var(--fs, 1)); line-height: 1.6; color: #222; }
+        .cv-ticket-stub { width: 20mm; flex-shrink: 0; border-left: 1.5px dashed var(--ticket-accent); display: flex; align-items: center; justify-content: center; position: relative; }
+        .cv-ticket-stub::before, .cv-ticket-stub::after { content: ''; position: absolute; left: -2.2mm; width: 4.4mm; height: 4.4mm; border-radius: 50%; background: #fff; border: 1.5px solid var(--ticket-accent); }
+        .cv-ticket-stub::before { top: -2.2mm; }
+        .cv-ticket-stub::after { bottom: -2.2mm; }
+        .cv-ticket-seal { width: 11mm; height: 11mm; border-radius: 50%; border: 1.3px solid var(--ticket-accent); color: var(--ticket-accent); font-family: Georgia, serif; font-weight: 700; font-size: calc(8pt * var(--fs, 1)); letter-spacing: 1px; display: flex; align-items: center; justify-content: center; }
+
+        .cv-ribbon { display: flex; border: 1px solid var(--ribbon-bg); border-radius: 1.5mm; overflow: hidden; font-family: Georgia, "Times New Roman", serif; }
+        .cv-ribbon-left { width: 12mm; background: var(--ribbon-bg); color: var(--ribbon-ink); writing-mode: vertical-rl; transform: rotate(180deg); display: flex; align-items: center; justify-content: center; font-size: calc(10pt * var(--fs, 1)); letter-spacing: 3px; font-weight: bold; text-transform: uppercase; }
+        .cv-ribbon-right { flex: 1; padding: 4mm 7mm; display: flex; flex-direction: column; justify-content: center; }
+        .cv-ribbon-title { font-size: calc(15pt * var(--fs, 1)); font-weight: bold; color: var(--ribbon-bg); border-bottom: 1px solid #ccc; padding-bottom: 1.5mm; margin-bottom: 1.5mm; }
+        .cv-ribbon-info { font-size: calc(11pt * var(--fs, 1)); line-height: 1.6; color: #333; }
+
+        .cv-field { background: var(--field-bg); border: 2px solid var(--field-accent); border-radius: 3mm; padding: 4mm 7mm; display: flex; flex-direction: column; justify-content: center; font-family: "Helvetica Neue", Helvetica, sans-serif; }
+        .cv-field-header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px dotted var(--field-accent); padding-bottom: 1.5mm; margin-bottom: 2mm; }
+        .cv-field-title { font-size: calc(14pt * var(--fs, 1)); font-weight: 800; color: var(--field-accent); text-transform: uppercase; }
+        .cv-field-term { font-size: calc(9pt * var(--fs, 1)); color: #666; }
+        .cv-field-course { font-size: calc(11.5pt * var(--fs, 1)); font-weight: bold; margin-bottom: 2.5mm; color: #222; }
+        .cv-field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2mm; font-size: calc(10.5pt * var(--fs, 1)); }
+        .cv-field-grid b { color: var(--field-accent); font-size: calc(9pt * var(--fs, 1)); text-transform: uppercase; display: block; margin-bottom: 0.5mm; }
+
+        @media (max-width: 600px) {
+            .row { flex-direction: column; gap: 10px; }
+            .theme-swatches { grid-template-columns: repeat(2, 1fr); }
+            #scale-box { transform: scale(var(--scale-mobile)); }
+        }
+
+        .app-footer {
+            width: 100%;
+            text-align: center;
+            margin-top: 40px;
+            padding: 18px 20px 4px;
+            font-size: 13px;
+            color: #6b7a86;
         }
     </style>
 </head>
+
 <body>
 
-<div class="form-container">
-    <img src="https://i.ibb.co/35sxZ0gg/Bangladesh-Agriculture-University-logo-svg.png" alt="BAU Logo" class="web-header-logo">
-    <h2>BAU Practical Notebook Cover Page Generator</h2>
+    <div class="form-container">
+        <img src="https://i.ibb.co.com/35sxZ0gg/Bangladesh-Agriculture-University-logo-svg.png" alt="BAU Logo" class="web-header-logo">
+        <h2>Practical Notebook Cover Page Generator</h2>
 
-    <div class="setup-row">
-        <label>How many covers?</label>
-        <select id="coverCount" onchange="renderForms()">
-            <option value="1">1</option><option value="2">2</option><option value="3" selected>3</option>
-            <option value="4">4</option><option value="5">5</option><option value="6">6</option>
-        </select>
-    </div>
+        <div class="section-title">Student Information (Applies to all covers)</div>
 
-    <div id="forms-wrapper"></div>
-    <button id="dlBtn" onclick="generatePDF()">Download All Covers (A4 PDF)</button>
-</div>
+        <div class="row">
+            <div><label>Name of Degree</label><input type="text" id="inDegree" placeholder="e.g. DVM" oninput="syncPreview()"></div>
+            <div><label>Level</label><input type="text" id="inLevel" placeholder="e.g. 2" oninput="syncPreview()"></div>
+            <div><label>Semester</label><input type="text" id="inSemester" placeholder="e.g. 2" oninput="syncPreview()"></div>
+        </div>
 
-<div id="preview-section">
-    <h3>Live Preview</h3>
-    <div id="preview-wrapper">
-        <div id="preview-container"></div>
-    </div>
-</div>
+        <div class="row">
+            <div><label>Term / Duration (Optional)</label><input type="text" id="inTerm" placeholder="e.g. July-Dec/2024" oninput="syncPreview()"></div>
+        </div>
 
-<script>
-    const STORAGE_KEY = 'bau_student_details';
-    const LOGO_URL = "https://i.ibb.co/35sxZ0gg/Bangladesh-Agriculture-University-logo-svg.png";
+        <div class="row">
+            <div><label>ID No. (Numbers Only)</label><input type="number" id="inID" placeholder="e.g. 2301066" oninput="syncPreview()"></div>
+            <div><label>Registration No. (Numbers Only)</label><input type="number" id="inReg" placeholder="e.g. 56064" oninput="syncPreview()"></div>
+        </div>
 
-    function renderForms() {
-        const count = parseInt(document.getElementById('coverCount').value);
-        const wrapper = document.getElementById('forms-wrapper');
-        const oldData = Array.from({length: 6}, (_, i) => ({
-            t: document.getElementById(`inTitle_${i}`)?.value || '',
-            c: document.getElementById(`inCode_${i}`)?.value || ''
-        }));
-        const savedInfo = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
+        <div class="row">
+            <div><label>Session</label><input type="text" id="inSession" placeholder="e.g. 2022-23" oninput="syncPreview()"></div>
+            <div><label>Group</label><input type="text" id="inGroup" placeholder="e.g. D" oninput="syncPreview()"></div>
+        </div>
 
-        wrapper.innerHTML = '';
-        for (let i = 0; i < count; i++) {
-            wrapper.insertAdjacentHTML('beforeend', `
-                <div class="notebook-form">
-                    <div class="notebook-number">Cover #${i+1}</div>
-                    <div class="row">
-                        <div style="flex:2"><label>Course Title</label><input type="text" id="inTitle_${i}" oninput="syncPreview()" value="${oldData[i].t}"></div>
-                        <div style="flex:1"><label>Code</label><input type="text" id="inCode_${i}" oninput="syncPreview()" value="${oldData[i].c}"></div>
-                    </div>
-                    ${i === 0 ? `
-                    <div class="row">
-                        <div><label>Name</label><input type="text" id="inSName" oninput="syncPreview()" value="${savedInfo.name || ''}"></div>
-                        <div><label>Session</label><input type="text" id="inSession" oninput="syncPreview()" value="${savedInfo.session || ''}"></div>
-                    </div>
-                    <div class="row">
-                        <div><label>ID (Numbers only)</label><input type="number" id="inID" oninput="syncPreview()" value="${savedInfo.id || ''}"></div>
-                        <div><label>Reg (Numbers only)</label><input type="number" id="inReg" oninput="syncPreview()" value="${savedInfo.reg || ''}"></div>
-                    </div>
-                    <div class="row">
-                        <div><label>Section</label><input type="text" id="inSection" oninput="syncPreview()" value="${savedInfo.section || ''}"></div>
-                        <div><label>Group</label><input type="text" id="inGroup" oninput="syncPreview()" value="${savedInfo.group || ''}"></div>
-                    </div>` : ''}
+        <div class="section-title">Cover Design</div>
+
+        <input type="hidden" id="inCoverTheme" value="classic">
+        <div class="theme-swatches" id="theme-swatches">
+            <div class="theme-swatch active" data-theme="classic" onclick="selectTheme('classic')"><span class="chip chip-classic"></span>Classic Border</div>
+            <div class="theme-swatch" data-theme="modern" onclick="selectTheme('modern')"><span class="chip chip-modern"></span>Modern Institutional</div>
+            <div class="theme-swatch" data-theme="ledger" onclick="selectTheme('ledger')"><span class="chip chip-ledger"></span>Ledger Card</div>
+            <div class="theme-swatch" data-theme="crest" onclick="selectTheme('crest')"><span class="chip chip-crest"></span>Crest Band</div>
+            <div class="theme-swatch" data-theme="manuscript" onclick="selectTheme('manuscript')"><span class="chip chip-manuscript"></span>Manuscript Rule</div>
+            <div class="theme-swatch" data-theme="specimen" onclick="selectTheme('specimen')"><span class="chip chip-specimen"></span>Specimen Tag</div>
+            <div class="theme-swatch" data-theme="twin" onclick="selectTheme('twin')"><span class="chip chip-twin"></span>Twin Column</div>
+            <div class="theme-swatch" data-theme="ticket" onclick="selectTheme('ticket')"><span class="chip chip-ticket"></span>Seal Ticket</div>
+            <div class="theme-swatch" data-theme="ribbon" onclick="selectTheme('ribbon')"><span class="chip chip-ribbon"></span>Archival Ribbon</div>
+            <div class="theme-swatch" data-theme="field" onclick="selectTheme('field')"><span class="chip chip-field"></span>Field Notes</div>
+        </div>
+
+        <div class="section-title">Courses (Up to 5 fit per A4 page)</div>
+
+        <div id="courses-wrapper">
+            <div class="course-item">
+                <div class="row" style="margin-bottom:0;">
+                    <div><label>Course Number</label><input type="text" class="in-cno" placeholder="e.g. VPATH 2202" oninput="syncPreview()"></div>
+                    <div class="wide"><label>Course Title</label><input type="text" class="in-ctitle" placeholder="e.g. General Pathology" oninput="syncPreview()"></div>
                 </div>
-            `);
-        }
-        syncPreview();
-    }
+            </div>
+        </div>
 
-    function syncPreview() {
-        const count = parseInt(document.getElementById('coverCount').value);
-        const previewContainer = document.getElementById('preview-container');
-        previewContainer.innerHTML = '';
+        <button class="add-btn" onclick="addCourse()">+ Add Another Course</button>
+        <button class="dl-btn" onclick="generatePDF()">Download Notebook Labels (PDF)</button>
+    </div>
 
-        const studentInfo = {
-            name: document.getElementById('inSName')?.value || "",
-            session: document.getElementById('inSession')?.value || "",
-            id: document.getElementById('inID')?.value || "",
-            reg: document.getElementById('inReg')?.value || "",
-            section: document.getElementById('inSection')?.value || "",
-            group: document.getElementById('inGroup')?.value || ""
+    <div id="preview-section">
+        <div class="preview-label">Live PDF Preview</div>
+        <div id="preview-wrapper">
+            <div id="scale-box"></div>
+        </div>
+    </div>
+
+    <footer class="app-footer">Developed with ❤️ by Abdullah Al Noman Neion (Session 2017-18)</footer>
+
+    <script>
+        'use strict';
+
+        const LAYOUT = {
+            coversPerPage: 5,
+            scale: { desktop: 0.6, mobile: 0.35 },
+            visiblePageHeightMm: 118,
+            pageGapMm: 20,
+            mobileBreakpointPx: 600,
+            isMobile() { return window.innerWidth <= this.mobileBreakpointPx; },
+            currentScale() { return this.isMobile() ? this.scale.mobile : this.scale.desktop; },
+            collapseMarginFor(totalPages) {
+                if (totalPages === 0) return '0mm';
+                const mm = (totalPages * this.visiblePageHeightMm) + ((totalPages - 1) * this.pageGapMm);
+                return `-${mm}mm`;
+            }
         };
 
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(studentInfo));
+        const DEFAULTS = {
+            degree: 'DVM', level: '2', semester: '2', id: '2301066', reg: '56064', session: '2022-23',
+            course: { cno: 'VPATH 2202', ctitle: 'General Pathology' }
+        };
 
-        let currentPage;
-        for (let i = 0; i < count; i++) {
-            if (i % 3 === 0) {
-                currentPage = document.createElement('div');
-                currentPage.className = 'page-wrap';
-                previewContainer.appendChild(currentPage);
-            }
+        const COVER_WIDTH = { minMm: 115, maxMm: 190, baseMm: 150, baseChars: 25, mmPerChar: 1.4 };
+        const COVER_FONT = { min: 0.82, max: 1.22, baseChars: 25, perCharDelta: 0.014 };
 
-            const title = document.getElementById(`inTitle_${i}`)?.value || "";
-            const code = document.getElementById(`inCode_${i}`)?.value || "";
+        function clampNum(n, min, max) { return Math.min(max, Math.max(min, n)); }
 
-            const coverHTML = `
-                <div class="cover-slot">
-                    <div class="notebook-cover">
-                        <span class="leaf tl">🌿</span><span class="leaf tr">🌿</span>
-                        <span class="leaf bl">🌿</span><span class="leaf br">🌿</span>
-                        <img src="${LOGO_URL}" class="center-logo" crossorigin="anonymous">
-                        <div class="cover-header">PRACTICAL NOTEBOOK</div>
-                        <div class="cover-body">
-                            <div class="col-left">
-                                <div><span class="data-label">Name:</span> <span>${studentInfo.name}</span></div>
-                                <div><span class="data-label">ID No.:</span> <span>${studentInfo.id}</span></div>
-                                <div><span class="data-label">Reg. No.:</span> <span>${studentInfo.reg}</span></div>
-                                <div><span class="data-label">Session:</span> <span>${studentInfo.session}</span></div>
+        function longestCoverLine(course, student) {
+            const courseLine = `${course.cno} ${course.ctitle}`.trim();
+            return Math.max(courseLine.length, student.programStr.length);
+        }
+
+        function coverWidthMm(course, student) {
+            const len = longestCoverLine(course, student);
+            const raw = COVER_WIDTH.baseMm + (len - COVER_WIDTH.baseChars) * COVER_WIDTH.mmPerChar;
+            return clampNum(raw, COVER_WIDTH.minMm, COVER_WIDTH.maxMm);
+        }
+
+        function coverFontScale(course, student) {
+            const len = longestCoverLine(course, student);
+            const raw = 1 + (COVER_FONT.baseChars - len) * COVER_FONT.perCharDelta;
+            return clampNum(raw, COVER_FONT.min, COVER_FONT.max);
+        }
+
+        window.onload = () => syncPreview();
+
+        function selectTheme(theme) {
+            document.getElementById('inCoverTheme').value = theme;
+            document.querySelectorAll('.theme-swatch').forEach(el => {
+                el.classList.toggle('active', el.dataset.theme === theme);
+            });
+            syncPreview();
+        }
+
+        function addCourse() {
+            const wrapper = document.getElementById('courses-wrapper');
+            const item = document.createElement('div');
+            item.className = 'course-item';
+            item.innerHTML = `
+                <div class="row" style="margin-bottom:0;">
+                    <div><label>Course Number</label><input type="text" class="in-cno" placeholder="e.g. PLP 2201" oninput="syncPreview()"></div>
+                    <div class="wide"><label>Course Title</label><input type="text" class="in-ctitle" placeholder="e.g. Plant Pathology" oninput="syncPreview()"></div>
+                </div>
+                <button class="remove-btn" onclick="this.parentElement.remove(); syncPreview();">✕ Remove</button>
+            `;
+            wrapper.appendChild(item);
+            syncPreview();
+        }
+
+        function getStudentData() {
+            const val = id => document.getElementById(id).value;
+            const degree = val('inDegree') || DEFAULTS.degree;
+            const level = val('inLevel') || DEFAULTS.level;
+            const semester = val('inSemester') || DEFAULTS.semester;
+            const term = val('inTerm').trim();
+            const group = val('inGroup').trim();
+            return {
+                programStr: `${degree.toUpperCase()} LEVEL-${level}, SEMESTER-${semester}`,
+                termStr: term !== '' ? `(${term})` : '',
+                groupStr: group !== '' ? `, Group: ${group}` : '',
+                idNo: val('inID') || DEFAULTS.id,
+                regNo: val('inReg') || DEFAULTS.reg,
+                session: val('inSession') || DEFAULTS.session
+            };
+        }
+
+        function getCourses() {
+            const courses = [];
+            document.querySelectorAll('.course-item').forEach(item => {
+                courses.push({
+                    cno: item.querySelector('.in-cno').value || DEFAULTS.course.cno,
+                    ctitle: item.querySelector('.in-ctitle').value || DEFAULTS.course.ctitle
+                });
+            });
+            return courses.length ? courses : [{ ...DEFAULTS.course }];
+        }
+
+        function getSelectedTheme() { return document.getElementById('inCoverTheme').value || 'classic'; }
+
+        function chunk(array, size) {
+            const chunks = [];
+            for (let i = 0; i < array.length; i += size) chunks.push(array.slice(i, i + size));
+            return chunks;
+        }
+
+        function classicCoverContent(course, student) {
+            return `
+                <div class="cv-classic">
+                    <div class="border-outer">
+                        <div class="border-inner">
+                            <div class="title-main">PRACTICAL NOTEBOOK</div>
+                            <div class="title-sub">
+                                <span>${student.programStr}</span><br>
+                                <span style="display: ${student.termStr ? 'inline' : 'none'}">${student.termStr}</span>
                             </div>
-                            <div class="col-right">
-                                <div><span class="data-label">Course Code:</span> <span>${code}</span></div>
-                                <div><span class="data-label">Course Title:</span> <span>${title}</span></div>
-                                <div><span class="data-label">Section:</span> <span>${studentInfo.section}</span></div>
-                                <div><span class="data-label">Group:</span> <span>${studentInfo.group}</span></div>
+                            <div class="info-block">
+                                <div>Course No.: <span>${course.cno}</span></div>
+                                <div>Course Title: <span>${course.ctitle}</span></div>
+                                <div>ID No.: <span>${student.idNo}</span></div>
+                                <div>Reg. No.: <span>${student.regNo}</span></div>
+                                <div>Session: <span>${student.session}</span><span>${student.groupStr}</span></div>
                             </div>
                         </div>
-                        <div class="footer-uni">Bangladesh Agricultural University, Mymensingh- 2202</div>
                     </div>
-                </div>
-            `;
-            currentPage.insertAdjacentHTML('beforeend', coverHTML);
+                </div>`;
         }
-        
-        const scaledHeight = (previewContainer.scrollHeight * 0.5) + 50;
-        document.getElementById('preview-wrapper').style.height = Math.min(scaledHeight, 600) + "px";
-    }
 
-    async function generatePDF() {
-        const dlBtn = document.getElementById('dlBtn');
-        const element = document.getElementById('preview-container');
-        
-        dlBtn.innerText = "Capturing...";
-        dlBtn.disabled = true;
+        function modernCoverContent(course, student) {
+            const rows = [
+                ['Course', `${course.cno} — ${course.ctitle}`],
+                ['ID No.', student.idNo],
+                ['Reg. No.', student.regNo],
+                ['Session', `${student.session}${student.groupStr}`]
+            ];
+            return `
+                <div class="cv-modern">
+                    <div class="cv-modern-top">
+                        <div class="cv-modern-kicker">Practical Notebook</div>
+                        <div class="cv-modern-program">${student.programStr}</div>
+                        <div class="cv-modern-term" style="display: ${student.termStr ? 'block' : 'none'}">${student.termStr}</div>
+                    </div>
+                    <div class="cv-modern-rule"></div>
+                    <div class="cv-modern-grid">
+                        ${rows.map(([label, value]) => `
+                            <div class="cv-modern-row">
+                                <span class="cv-modern-label">${label}</span>
+                                <span class="cv-modern-value">${value}</span>
+                            </div>`).join('')}
+                    </div>
+                </div>`;
+        }
 
-        // Ensure we are at the top of the page to avoid capture shifts
-        window.scrollTo(0,0);
+        function ledgerCoverContent(course, student) {
+            const pad = (label, width) => label.padEnd(width, '.');
+            return `
+                <div class="cv-ledger">
+                    <div class="cv-ledger-tab">NOTEBOOK</div>
+                    <div class="cv-ledger-header">
+                        <div class="cv-ledger-title">PRACTICAL NOTEBOOK</div>
+                        <div class="cv-ledger-program">${student.programStr} ${student.termStr}</div>
+                    </div>
+                    <div class="cv-ledger-lines">
+                        <div><b>${pad('COURSE NO', 12)}</b> ${course.cno}</div>
+                        <div><b>${pad('TITLE', 12)}</b> ${course.ctitle}</div>
+                        <div><b>${pad('ID NO', 12)}</b> ${student.idNo}</div>
+                        <div><b>${pad('REG NO', 12)}</b> ${student.regNo}</div>
+                        <div><b>${pad('SESSION', 12)}</b> ${student.session}${student.groupStr}</div>
+                    </div>
+                </div>`;
+        }
 
-        // Remove the scale transform temporarily for clear capture
-        element.style.transform = "none";
-        element.style.width = "210mm";
+        function crestCoverContent(course, student) {
+            return `
+                <div class="cv-crest">
+                    <div class="cv-crest-band"><span class="cv-crest-band-label">BAU</span></div>
+                    <div class="cv-crest-body">
+                        <div class="cv-crest-title">PRACTICAL NOTEBOOK</div>
+                        <div class="cv-crest-program">${student.programStr}</div>
+                        <div class="cv-crest-term" style="display: ${student.termStr ? 'block' : 'none'}">${student.termStr}</div>
+                        <div class="cv-crest-gold-rule"></div>
+                        <div class="cv-crest-info">
+                            <div><b>Course:</b> ${course.cno} — ${course.ctitle}</div>
+                            <div><b>ID:</b> ${student.idNo} &nbsp;&nbsp; <b>Reg:</b> ${student.regNo}</div>
+                            <div><b>Session:</b> ${student.session}${student.groupStr}</div>
+                        </div>
+                    </div>
+                </div>`;
+        }
 
-        const opt = {
-            margin: 0,
-            filename: 'BAU_Covers.pdf',
-            image: { type: 'jpeg', quality: 0.98 },
-            html2canvas: { 
-                scale: 2, 
-                useCORS: true, 
-                letterRendering: true,
-                backgroundColor: "#ffffff"
-            },
-            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        function manuscriptCoverContent(course, student) {
+            return `
+                <div class="cv-manuscript">
+                    <div class="cv-ms-rule-top"></div>
+                    <div class="cv-ms-kicker">Practical Notebook</div>
+                    <div class="cv-ms-program">${student.programStr}</div>
+                    <div class="cv-ms-term" style="display: ${student.termStr ? 'block' : 'none'}">${student.termStr}</div>
+                    <div class="cv-ms-rule-mid"></div>
+                    <div class="cv-ms-info">
+                        <div>${course.cno} — ${course.ctitle}</div>
+                        <div>ID ${student.idNo} &nbsp;·&nbsp; Reg ${student.regNo}</div>
+                        <div>${student.session}${student.groupStr}</div>
+                    </div>
+                    <div class="cv-ms-rule-bottom"></div>
+                </div>`;
+        }
+
+        function specimenCoverContent(course, student) {
+            return `
+                <div class="cv-specimen">
+                    <span class="cv-sp-hole"></span>
+                    <div class="cv-sp-kicker">Practical Notebook — Specimen Record</div>
+                    <div class="cv-sp-program">${student.programStr} ${student.termStr}</div>
+                    <div class="cv-sp-fields">
+                        <div><span class="cv-sp-label">Course</span><span class="cv-sp-value">${course.cno} — ${course.ctitle}</span></div>
+                        <div><span class="cv-sp-label">ID No.</span><span class="cv-sp-value">${student.idNo}</span></div>
+                        <div><span class="cv-sp-label">Reg. No.</span><span class="cv-sp-value">${student.regNo}</span></div>
+                        <div><span class="cv-sp-label">Session</span><span class="cv-sp-value">${student.session}${student.groupStr}</span></div>
+                    </div>
+                </div>`;
+        }
+
+        function twinCoverContent(course, student) {
+            return `
+                <div class="cv-twin">
+                    <div class="cv-twin-side">
+                        <div class="cv-twin-side-item"><span>ID</span><b>${student.idNo}</b></div>
+                        <div class="cv-twin-side-item"><span>Reg</span><b>${student.regNo}</b></div>
+                        <div class="cv-twin-side-item"><span>Session</span><b>${student.session}${student.groupStr}</b></div>
+                    </div>
+                    <div class="cv-twin-main">
+                        <div class="cv-twin-kicker">Practical Notebook</div>
+                        <div class="cv-twin-program">${student.programStr}</div>
+                        <div class="cv-twin-term" style="display: ${student.termStr ? 'block' : 'none'}">${student.termStr}</div>
+                        <div class="cv-twin-course">${course.cno} — ${course.ctitle}</div>
+                    </div>
+                </div>`;
+        }
+
+        function ticketCoverContent(course, student) {
+            return `
+                <div class="cv-ticket">
+                    <div class="cv-ticket-main">
+                        <div class="cv-ticket-kicker">Practical Notebook</div>
+                        <div class="cv-ticket-program">${student.programStr}</div>
+                        <div class="cv-ticket-term" style="display: ${student.termStr ? 'block' : 'none'}">${student.termStr}</div>
+                        <div class="cv-ticket-info">
+                            <div>${course.cno} — ${course.ctitle}</div>
+                            <div>ID ${student.idNo} &nbsp;·&nbsp; Reg ${student.regNo}</div>
+                            <div>${student.session}${student.groupStr}</div>
+                        </div>
+                    </div>
+                    <div class="cv-ticket-stub"><span class="cv-ticket-seal">BAU</span></div>
+                </div>`;
+        }
+
+        function ribbonCoverContent(course, student) {
+            return `
+                <div class="cv-ribbon">
+                    <div class="cv-ribbon-left">BAU NOTEBOOK</div>
+                    <div class="cv-ribbon-right">
+                        <div class="cv-ribbon-title">${student.programStr} <span style="font-size: 0.7em; font-weight: normal;">${student.termStr}</span></div>
+                        <div class="cv-ribbon-info">
+                            <div><b>Course:</b> ${course.cno} — ${course.ctitle}</div>
+                            <div><b>ID No:</b> ${student.idNo} &nbsp;&nbsp; <b>Reg No:</b> ${student.regNo}</div>
+                            <div><b>Session:</b> ${student.session}${student.groupStr}</div>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        function fieldCoverContent(course, student) {
+            return `
+                <div class="cv-field">
+                    <div class="cv-field-header">
+                        <div class="cv-field-title">Practical Notebook</div>
+                        <div class="cv-field-term">${student.termStr}</div>
+                    </div>
+                    <div class="cv-field-course">${course.cno} — ${course.ctitle}</div>
+                    <div class="cv-field-grid">
+                        <div><b>Program</b> ${student.programStr}</div>
+                        <div><b>Session</b> ${student.session}${student.groupStr}</div>
+                        <div><b>ID No.</b> ${student.idNo}</div>
+                        <div><b>Reg. No.</b> ${student.regNo}</div>
+                    </div>
+                </div>`;
+        }
+
+        const COVER_THEMES = {
+            classic: classicCoverContent, modern: modernCoverContent, ledger: ledgerCoverContent,
+            crest: crestCoverContent, manuscript: manuscriptCoverContent, specimen: specimenCoverContent,
+            twin: twinCoverContent, ticket: ticketCoverContent, ribbon: ribbonCoverContent, field: fieldCoverContent
         };
 
-        try {
-            await html2pdf().set(opt).from(element).save();
-        } catch (err) {
-            console.error("PDF Error:", err);
-            alert("Download failed. Please check your internet or try another browser.");
-        } finally {
-            // Restore the preview scale
-            element.style.transform = "scale(0.5)";
-            dlBtn.innerText = "Download All Covers (A4 PDF)";
-            dlBtn.disabled = false;
+        function coverBoxHTML(course, student, theme) {
+            const renderContent = COVER_THEMES[theme] || COVER_THEMES.classic;
+            const widthMm = coverWidthMm(course, student);
+            const fontScale = coverFontScale(course, student);
+            return `<div class="cover-box" style="width:${widthMm}mm; --fs:${fontScale.toFixed(3)}">${renderContent(course, student)}</div>`;
         }
-    }
 
-    window.onload = renderForms;
-</script>
+        function pageHTML(courseChunk, student, theme) {
+            return courseChunk.map(course => coverBoxHTML(course, student, theme)).join('');
+        }
+
+        function syncPreview() {
+            const student = getStudentData();
+            const courses = getCourses();
+            const theme = getSelectedTheme();
+            const pages = chunk(courses, LAYOUT.coversPerPage);
+
+            const scaleBox = document.getElementById('scale-box');
+            scaleBox.innerHTML = pages
+                .map(pageCourses => `<div class="a4-page">${pageHTML(pageCourses, student, theme)}</div>`)
+                .join('');
+
+            scaleBox.style.marginBottom = LAYOUT.collapseMarginFor(pages.length);
+        }
+
+        function generatePDF() {
+            const dlBtn = document.querySelector('.dl-btn');
+            const scaleBox = document.getElementById('scale-box');
+            const wrapper = document.getElementById('preview-wrapper');
+            const pages = document.querySelectorAll('.a4-page');
+
+            dlBtn.innerText = 'Generating PDF...';
+            dlBtn.disabled = true;
+
+            const origTransform = scaleBox.style.transform;
+            const origMargin = scaleBox.style.marginBottom;
+            const origOverflow = wrapper.style.overflow;
+
+            scaleBox.style.transform = 'none';
+            scaleBox.style.marginBottom = '0px';
+            wrapper.style.overflow = 'visible';
+
+            pages.forEach(p => p.style.boxShadow = 'none');
+
+            const restore = () => {
+                scaleBox.style.transform = origTransform;
+                scaleBox.style.marginBottom = origMargin;
+                wrapper.style.overflow = origOverflow;
+                pages.forEach(p => p.style.boxShadow = 'var(--shadow-page)');
+                dlBtn.innerText = 'Download Notebook Labels (PDF)';
+                dlBtn.disabled = false;
+            };
+
+            const idNo = document.getElementById('inID').value || 'ID';
+
+            // Give the browser time to finish reflowing at full (unscaled) size
+            // before we measure/capture it.
+            setTimeout(() => {
+                const opt = {
+                    margin: 0,
+                    filename: `Practical_Notebooks_${idNo}.pdf`,
+                    image: { type: 'jpeg', quality: 1.0 },
+                    html2canvas: { scale: 3, useCORS: true, scrollX: 0, scrollY: 0 },
+                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+                };
+
+                // html2pdf's default mode captures the WHOLE #scale-box as one
+                // tall image, then auto-slices it into page-sized chunks based
+                // on pixel-to-mm math. That slicing is what produces the
+                // phantom blank page: a sub-pixel rounding error right at the
+                // 297mm boundary is enough to spill a near-empty sliver onto
+                // a new page. Since our content is already naturally split
+                // into discrete .a4-page elements, we sidestep the slicer
+                // entirely — capture each page separately and add it as its
+                // own PDF page. No auto-pagination, nothing to round wrong.
+                const pageElements = Array.from(document.querySelectorAll('.a4-page'));
+
+                if (pageElements.length === 0) {
+                    restore();
+                    return;
+                }
+
+                let worker = html2pdf().set(opt).from(pageElements[0]).toPdf();
+
+                for (let i = 1; i < pageElements.length; i++) {
+                    worker = worker
+                        .get('pdf')
+                        .then(pdf => { pdf.addPage('a4', 'portrait'); })
+                        .from(pageElements[i])
+                        .toContainer()
+                        .toCanvas()
+                        .toPdf();
+                }
+
+                worker.save()
+                    .then(restore)
+                    .catch(err => {
+                        console.error('PDF generation error:', err);
+                        restore();
+                    });
+            }, 150);
+        }
+    </script>
 </body>
 </html>
