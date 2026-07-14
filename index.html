@@ -155,11 +155,14 @@
            297mm can round up just past the true page boundary, causing
            html2pdf to add a second (nearly blank) page. 296mm gives
            enough headroom that this can never happen, at the cost of an
-           imperceptible ~1mm of empty space at the bottom of the sheet. */
+           imperceptible ~1mm of empty space at the bottom of the sheet.
+           gap is 6mm between covers (up from 3mm) so there's real
+           breathing room to cut along — with 5 covers per page there's
+           25mm of free vertical space to spend on this and still fit. */
         .a4-page {
             width: 210mm; height: 296mm; background: white; box-sizing: border-box; padding: 8mm 0;
             font-family: "Times New Roman", Times, serif; box-shadow: var(--shadow-page); color: black;
-            display: flex; flex-direction: column; align-items: center; gap: 3mm;
+            display: flex; flex-direction: column; align-items: center; gap: 6mm;
         }
 
         .cover-box { width: 150mm; height: 51mm; box-sizing: border-box; position: relative; }
@@ -339,7 +342,7 @@
         </div>
     </div>
 
-    <footer class="app-footer">Developed with ❤️ by Abdullah Al Noman Neion (Session 2017-18)</footer>
+    <footer class="app-footer">Developed with &#10084;&#65039; by Abdullah Al Noman Neion (Session 2017-18)</footer>
 
     <script>
         'use strict';
@@ -405,7 +408,7 @@
                     <div><label>Course Number</label><input type="text" class="in-cno" placeholder="e.g. PLP 2201" oninput="syncPreview()"></div>
                     <div class="wide"><label>Course Title</label><input type="text" class="in-ctitle" placeholder="e.g. Plant Pathology" oninput="syncPreview()"></div>
                 </div>
-                <button class="remove-btn" onclick="this.parentElement.remove(); syncPreview();">✕ Remove</button>
+                <button class="remove-btn" onclick="this.parentElement.remove(); syncPreview();">&#10005; Remove</button>
             `;
             wrapper.appendChild(item);
             syncPreview();
@@ -690,8 +693,6 @@
 
             const idNo = document.getElementById('inID').value || 'ID';
 
-            // Give the browser time to finish reflowing at full (unscaled) size
-            // before we measure/capture it.
             setTimeout(() => {
                 const opt = {
                     margin: 0,
@@ -701,15 +702,6 @@
                     jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
                 };
 
-                // html2pdf's default mode captures the WHOLE #scale-box as one
-                // tall image, then auto-slices it into page-sized chunks based
-                // on pixel-to-mm math. That slicing is what produces the
-                // phantom blank page: a sub-pixel rounding error right at the
-                // 297mm boundary is enough to spill a near-empty sliver onto
-                // a new page. Since our content is already naturally split
-                // into discrete .a4-page elements, we sidestep the slicer
-                // entirely — capture each page separately and add it as its
-                // own PDF page. No auto-pagination, nothing to round wrong.
                 const pageElements = Array.from(document.querySelectorAll('.a4-page'));
 
                 if (pageElements.length === 0) {
